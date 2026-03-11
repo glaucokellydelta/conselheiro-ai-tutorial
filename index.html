@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>O Conselheiro AI — FoundersAI Club</title>
+<link rel="icon" type="image/png" href="https://storage.googleapis.com/gpt-engineer-file-uploads/UKYjosLm4nWAkeywpXBkSnbsalo2/uploads/1768332020564-09. Foto de Perfil - Dark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+  :root {
+    --bg: #F9FAFB;
+    --white: #ffffff;
+    --accent: #57674E;
+    --accent2: #475840;
+    --accent-light: #EEF1EB;
+    --accent-lighter: #F5F7F3;
+    --accent-border: #C8D1C0;
+    --accent-text: #3D4A36;
+    --green: #059669;
+    --green-bg: #ECFDF5;
+    --green-border: #A7F3D0;
+    --green-text: #065F46;
+    --yellow: #D97706;
+    --orange: #EA580C;
+    --red: #DC2626;
+    --red-bg: #FEF2F2;
+    --red-border: #FECACA;
+    --text: #111827;
+    --text2: #6B7280;
+    --text3: #9CA3AF;
+    --text4: #D1D5DB;
+    --border: #E5E7EB;
+    --border2: #D1D5DB;
+    --bg2: #ffffff;
+    --surface2: #F9FAFB;
+    --shadow-xs: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+  }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* ========== STEPPER HEADER ========== */
+  .stepper-header {
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    position: sticky;
+    bottom: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 60px;
+    padding: 0 24px;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .stepper-header::-webkit-scrollbar { height: 0; }
+
+  .stepper-node {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 6px;
+    cursor: pointer;
+    position: relative;
+    white-space: nowrap;
+    transition: color 0.2s;
+  }
+  .stepper-node .sn-label {
+    font-size: 0.86rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    padding: 6px 0;
+    position: relative;
+    transition: color 0.2s;
+  }
+  .stepper-node.future .sn-label { color: var(--text4); }
+  .stepper-node.completed .sn-label { color: var(--text); }
+  .stepper-node.active .sn-label { color: var(--accent); }
+  .stepper-node.active .sn-label::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 2px 2px 0 0;
+  }
+  .stepper-node .sn-check { display: none; font-size: 0.72rem; color: var(--green); }
+  .stepper-node.completed .sn-check { display: inline; }
+  .stepper-arrow { color: var(--text4); font-size: 0.78rem; padding: 0 8px; flex-shrink: 0; }
+
+  /* ========== LAYOUT ========== */
+  .layout { display: flex; min-height: 100vh; }
+  .content-area { flex: 1; display: flex; flex-direction: column; }
+
+  /* ========== LEFT SIDEBAR ========== */
+  .sidebar {
+    width: 256px; min-width: 256px;
+    background: var(--white);
+    border-right: 1px solid var(--border);
+    position: sticky; top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex; flex-direction: column;
+  }
+  .sidebar::-webkit-scrollbar { width: 3px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  .sidebar-header {
+    padding: 28px 20px 22px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-logo { margin-bottom: 16px; }
+  .sidebar-logo svg { height: 36px; width: auto; }
+  .sidebar-header h2 {
+    font-size: 1rem; font-weight: 700;
+    color: var(--text); letter-spacing: -0.02em;
+  }
+  .sidebar-header p {
+    font-size: 0.68rem; color: var(--text3);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    font-weight: 500; margin-top: 4px;
+  }
+
+  .nav-group { padding: 12px 0 4px; }
+  .nav-group-title {
+    padding: 2px 16px 6px;
+    font-size: 0.68rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--text3);
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 12px 6px 16px;
+    cursor: pointer; transition: all 0.15s;
+    text-decoration: none; color: var(--text2);
+    font-size: 0.9rem; font-weight: 450;
+    border-left: 2px solid transparent; margin: 0;
+  }
+  .nav-item:hover { background: var(--bg); color: var(--text); }
+  .nav-item.active {
+    background: var(--accent-lighter); color: var(--accent);
+    border-left-color: var(--accent); font-weight: 600;
+  }
+  .nav-item .ni-num {
+    font-size: 0.72rem; font-weight: 600;
+    color: var(--text3); min-width: 17px;
+    font-variant-numeric: tabular-nums;
+  }
+  .nav-item.active .ni-num { color: var(--accent); }
+  .nav-item .ni-check {
+    margin-left: auto; font-size: 0.62rem;
+    color: var(--green); opacity: 0;
+    transition: opacity 0.2s; flex-shrink: 0;
+  }
+  .nav-item.completed .ni-check { opacity: 1; }
+
+  /* ========== VERTICAL PROGRESS RAIL ========== */
+  .progress-rail {
+    position: fixed;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 100;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 10px 7px 8px;
+    box-shadow: var(--shadow-sm);
+  }
+  .pr-bar {
+    width: 5px;
+    height: 120px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+  .pr-fill {
+    width: 100%;
+    height: 0%;
+    background: var(--accent);
+    border-radius: 3px;
+    transition: height 0.4s ease;
+    position: absolute;
+    top: 0;
+  }
+  .pr-label {
+    font-size: 0.65rem;
+    color: var(--accent);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .pr-sublabel {
+    font-size: 0.5rem;
+    color: var(--text3);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    line-height: 1;
+  }
+  @media (max-width: 768px) { .progress-rail { display: none; } }
+
+  /* ========== MAIN CONTENT ========== */
+  .main { flex: 1; padding: 20px 36px 40px; max-width: 700px; margin-left: 100px; }
+
+  .section { display: none; animation: fadeIn 0.25s ease; }
+  .section.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .sec-title {
+    font-size: 1.3rem; font-weight: 800;
+    color: var(--text); letter-spacing: -0.03em;
+    line-height: 1.2; margin-bottom: 3px;
+  }
+  .sec-title .snum { color: var(--accent); }
+  .sec-desc { font-size: 0.92rem; color: var(--text2); margin-bottom: 18px; font-weight: 400; }
+
+  /* Instructions */
+  .instructions { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
+  .inst {
+    display: flex; flex-wrap: wrap; gap: 6px 10px;
+    align-items: center; padding: 10px 13px;
+    background: var(--white); border-radius: 8px;
+    border: 1px solid var(--border); box-shadow: var(--shadow-xs);
+    transition: box-shadow 0.15s;
+  }
+  .inst:hover { box-shadow: var(--shadow-sm); }
+  .inst-num {
+    font-size: 0.66rem; font-weight: 700; color: #fff;
+    background: var(--accent); min-width: 20px; height: 20px;
+    border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; flex-shrink: 0;
+  }
+  .inst-text { font-size: 0.9rem; color: var(--text); line-height: 1.5; flex: 1; min-width: 0; }
+  .inst-text strong { font-weight: 600; }
+  .inst-text .field {
+    display: inline-block; background: #F3F4F6;
+    padding: 1px 6px; border-radius: 4px;
+    font-size: 0.8rem; font-weight: 600;
+    font-family: 'SF Mono', 'JetBrains Mono', monospace;
+    border: 1px solid var(--border); color: var(--text);
+  }
+
+  /* Copy block */
+  .copy-block {
+    position: relative; background: #F3F4F6;
+    border: 1px solid var(--border); border-radius: 7px;
+    padding: 10px 13px; margin: 8px 0;
+    font-family: 'SF Mono', 'JetBrains Mono', monospace;
+    font-size: 0.82rem; color: var(--text);
+    line-height: 1.55; white-space: pre-wrap; word-break: break-word;
+  }
+  .copy-block .label {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 0.68rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--text3); margin-bottom: 6px; display: block;
+  }
+  .copy-btn {
+    position: absolute; top: 8px; right: 8px;
+    background: var(--white); border: 1px solid var(--border);
+    color: var(--text2); padding: 3px 10px; border-radius: 5px;
+    font-size: 0.72rem; font-weight: 600; cursor: pointer;
+    transition: all 0.15s; font-family: 'Inter', system-ui, sans-serif;
+  }
+  .copy-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .copy-btn.copied { background: var(--green); color: #fff; border-color: var(--green); }
+
+  /* Tip box */
+  .tip-box {
+    background: var(--accent-lighter); border: 1px solid var(--accent-border);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 7px 7px 0; padding: 9px 13px; margin: 12px 0;
+  }
+  .tip-box .tip-label {
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--accent); margin-bottom: 2px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .tip-box .tip-label::before { content: '\1F4A1'; font-size: 0.75rem; }
+  .tip-box p { font-size: 0.9rem; color: var(--accent-text); line-height: 1.5; }
+  .tip-box ul { font-size: 0.9rem; color: var(--accent-text); line-height: 1.6; padding-left: 16px; margin-top: 4px; }
+
+  /* Warning box (red) */
+  .warn-box {
+    background: var(--red-bg); border: 1px solid var(--red-border);
+    border-left: 3px solid var(--red);
+    border-radius: 0 7px 7px 0; padding: 9px 13px; margin: 12px 0;
+  }
+  .warn-box .warn-label {
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--red); margin-bottom: 2px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .warn-box .warn-label::before { content: '\26A0\FE0F'; font-size: 0.75rem; }
+  .warn-box p { font-size: 0.9rem; color: #7F1D1D; line-height: 1.5; }
+  .warn-box ul { font-size: 0.9rem; color: #7F1D1D; line-height: 1.6; padding-left: 16px; margin-top: 4px; }
+
+  /* Nav buttons */
+  .nav-buttons {
+    display: flex; justify-content: space-between;
+    margin-top: 20px; padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .nav-btn {
+    display: flex; align-items: center; gap: 4px;
+    padding: 7px 14px; border-radius: 6px;
+    font-size: 0.84rem; font-weight: 600;
+    cursor: pointer; border: 1px solid var(--border);
+    background: var(--white); color: var(--text2);
+    transition: all 0.15s; text-decoration: none;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+  .nav-btn:hover { background: var(--accent-lighter); border-color: var(--accent-border); color: var(--accent); }
+  .nav-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .nav-btn.primary:hover { background: var(--accent2); }
+
+  /* Overview card */
+  .overview-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px; margin-bottom: 14px;
+    box-shadow: var(--shadow-xs);
+  }
+  .overview-card h3 {
+    font-size: 0.96rem; font-weight: 700; color: var(--text);
+    margin-bottom: 6px; letter-spacing: -0.01em;
+  }
+  .overview-card h3 .oc-icon { margin-right: 6px; }
+  .overview-card p { font-size: 0.9rem; color: var(--text2); line-height: 1.55; }
+  .overview-card ul { font-size: 0.9rem; color: var(--text2); line-height: 1.7; padding-left: 16px; margin-top: 6px; }
+
+  /* Class table */
+  .class-table {
+    width: 100%; border-collapse: collapse;
+    font-size: 0.86rem; margin-top: 10px;
+    border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+  }
+  .class-table th {
+    background: #F3F4F6; color: var(--text2); font-weight: 600;
+    text-align: left; padding: 7px 10px;
+    font-size: 0.72rem; text-transform: uppercase;
+    letter-spacing: 0.05em; border-bottom: 1px solid var(--border);
+  }
+  .class-table td {
+    padding: 7px 10px; border-bottom: 1px solid var(--border);
+    color: var(--text2); font-size: 0.86rem;
+  }
+  .class-table tr:last-child td { border-bottom: none; }
+  .class-table td strong { color: var(--text); font-weight: 600; }
+
+  /* Ref table */
+  .ref-table {
+    width: 100%; border-collapse: collapse;
+    font-size: 0.9rem; border: 1px solid var(--border);
+    border-radius: 8px; overflow: hidden; margin: 10px 0;
+  }
+  .ref-table th {
+    background: #F3F4F6; color: var(--text2); font-weight: 600;
+    text-align: left; padding: 8px 12px;
+    font-size: 0.74rem; text-transform: uppercase;
+    letter-spacing: 0.05em; border-bottom: 1px solid var(--border);
+  }
+  .ref-table td {
+    padding: 8px 12px; border-bottom: 1px solid var(--border); color: var(--text2);
+  }
+  .ref-table tr:last-child td { border-bottom: none; }
+
+  /* Badge */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--accent-light); color: var(--accent);
+    border: 1px solid var(--accent-border);
+    border-radius: 20px; padding: 4px 12px;
+    font-size: 0.74rem; font-weight: 600;
+    letter-spacing: 0.02em; margin-bottom: 12px;
+  }
+
+  /* Prompt card */
+  .prompt-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px; margin-bottom: 14px;
+    box-shadow: var(--shadow-xs);
+  }
+  .prompt-card-title {
+    font-size: 0.94rem; font-weight: 700; color: var(--text);
+    margin-bottom: 8px; letter-spacing: -0.01em;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .prompt-num {
+    background: var(--accent); color: #fff;
+    font-size: 0.72rem; font-weight: 700;
+    padding: 2px 8px; border-radius: 12px; flex-shrink: 0;
+  }
+
+  /* Section label */
+  .sec-label {
+    font-size: 0.72rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--text3);
+    margin: 18px 0 8px; display: block;
+  }
+
+  /* Checklist tasks */
+  .task-row { cursor: pointer; transition: background 0.2s; }
+  .task-row:hover { background: var(--bg); }
+  .task-row.done { background: var(--green-bg) !important; }
+  .task-row.done td { color: var(--text3); }
+  .task-row.done .task-text { text-decoration: line-through; }
+  .task-check {
+    width: 15px; height: 15px; cursor: pointer;
+    accent-color: var(--green); flex-shrink: 0;
+  }
+
+  /* Mobile drawer */
+  .menu-btn {
+    display: none;
+    background: none; border: none; cursor: pointer;
+    padding: 6px 8px; margin-right: 8px;
+    color: var(--text2); border-radius: 6px;
+    transition: background 0.15s;
+    flex-shrink: 0;
+  }
+  .menu-btn:hover { background: var(--bg); color: var(--text); }
+  .menu-btn svg { display: block; }
+
+  .drawer-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.3);
+    z-index: 150; 
+  }
+  .drawer-overlay.open { display: block; }
+
+  @media (max-width: 768px) {
+    .menu-btn { display: flex; align-items: center; }
+    .sidebar {
+      position: fixed; top: 0; left: 0;
+      height: 100vh;
+      z-index: 160;
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+      box-shadow: var(--shadow-md);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .main { padding: 20px 16px 40px; max-width: 100%; }
+    .stepper-header { padding: 0 8px; justify-content: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Vertical progress rail -->
+<div class="progress-rail">
+  <div class="pr-bar"><div class="pr-fill" id="sp-fill"></div></div>
+  <div class="pr-label" id="progress-label">0/12</div>
+  <div class="pr-sublabel">passos</div>
+</div>
+
+<!-- Drawer overlay -->
+<div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawer()"></div>
+
+<!-- ========== LAYOUT ========== -->
+<div class="layout">
+
+  <!-- LEFT SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <svg width="234" height="107" viewBox="0 0 234 107" fill="none" xmlns="http://www.w3.org/2000/svg" style="height:36px;width:auto">
+          <g clip-path="url(#clip0_34_18981)">
+            <path d="M168.79 106.995L116.558 79.9626L64.7578 107L116.774 0L168.79 106.995ZM117.187 24.5317L87.5895 83.3134L116.627 68.1856C126.463 72.691 135.582 78.6262 145.526 82.8909L117.187 24.5317Z" fill="#1A1A1A"/>
+            <path d="M233.214 6.55859L217.182 28.3094L215.816 29.2331L145.759 46.5374L139.273 33.1882L233.214 6.55859Z" fill="#1A1A1A"/>
+            <path d="M94.3927 32.9524L87.7058 46.7094L16.8523 29.1201L16.0122 28.6484L0 6.55859L94.3927 32.9524Z" fill="#1A1A1A"/>
+            <path d="M86.3254 49.5452L80.6604 61.1944L34.4418 50.4639C30.0445 45.5114 25.7552 40.3034 21.751 35.0168C21.5053 34.6925 21.1123 34.609 21.2646 34.0391L86.3254 49.5452Z" fill="#1A1A1A"/>
+            <path d="M211.622 34.0391L199.334 50.0414C186.049 53.5101 172.439 56.7136 158.962 59.7204C156.933 60.1725 154.889 60.6589 152.84 61.1011L147.254 49.6041L211.622 34.0391Z" fill="#1A1A1A"/>
+            <path d="M79.247 64.1022L73.8031 75.2995L54.9806 69.8311L41.543 55.627L79.247 64.1022Z" fill="#1A1A1A"/>
+            <path d="M191.339 55.627L178 70.0128L159.767 75.3486L154.234 63.9647L191.339 55.627Z" fill="#1A1A1A"/>
+          </g>
+          <defs><clipPath id="clip0_34_18981"><rect width="233.216" height="107" fill="white"/></clipPath></defs>
+        </svg>
+      </div>
+      <h2>O Conselheiro AI</h2>
+      <p>FoundersAI Club · 11 de Março de 2026</p>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">Início</div>
+      <div class="nav-item active" data-section="home" onclick="showSection('home')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' ')showSection('home')">
+        <span class="ni-num">01</span>
+        Visão Geral
+        <span class="ni-check">&#10003;</span>
+      </div>
+      <div class="nav-item" data-section="roteiro" onclick="showSection('roteiro')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' ')showSection('roteiro')">
+        <span class="ni-num">02</span>
+        Roteiro da Sessão
+        <span class="ni-check">&#10003;</span>
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">Configuração</div>
+      <div class="nav-item" data-section="step1" onclick="showSection('step1')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' ')showSection('step1')">
+        <span class="ni-num">03</span>
+        Criar o Project
+        <span class="ni-check">&#10003;</span>
+      </div>
+      <div class="nav-item" data-section="step2" onclick="showSection('step2')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' ')showSection('step2')">
+        <span class="ni-num">04</span>
+        Colar o System Prompt
+        <span class="ni-check">&#10003;</span>
+      </div>
+      <div class="nav-item" data-section="step3" onclick="showSection('step3')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' ')showSection('step3')">
+        <span class="ni-num">05</span>
+        Subir Documentos
+        <span class="ni-check">&#10003;</span>
+      </div>
+      <div class="nav-item" data-section="step4" onclick="showSection('step4')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' ')showSection('step4')">
+        <span class="ni-num">06</span>
+        Testar com Decisão Real
+        <span class="ni-check">&#10003;</span>
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">Templates &amp; Prompts</div>
+      <div class="nav-item" data-section="system-prompt" onclick="showSection('system-prompt')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' ')showSection('system-prompt')">
+        <span class="ni-num">07</span>
+        System Prompt
+        <span class="ni-check">&#10003;</span>
+      </div>
+      <div class="nav-item" data-section="documentos" onclick="showSection('documentos')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' ')showSection('documentos')">
+        <span class="ni-num">08</span>
+        O que Subir
+        <span class="ni-check">&#10003;</span>
+      </div>
+      <div class="nav-item" data-section="prompts" onclick="showSection('prompts')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' ')showSection('prompts')">
+        <span class="ni-num">09</span>
+        10 Prompts Semanais
+        <span class="ni-check">&#10003;</span>
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">Rotina de Uso</div>
+      <div class="nav-item" data-section="ritual" onclick="showSection('ritual')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' ')showSection('ritual')">
+        <span class="ni-num">10</span>
+        Ritual de Uso
+        <span class="ni-check">&#10003;</span>
+      </div>
+      <div class="nav-item" data-section="dicas" onclick="showSection('dicas')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' ')showSection('dicas')">
+        <span class="ni-num">11</span>
+        Dicas para ir Além
+        <span class="ni-check">&#10003;</span>
+      </div>
+      <div class="nav-item" data-section="proximos-passos" onclick="showSection('proximos-passos')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' ')showSection('proximos-passos')">
+        <span class="ni-num">12</span>
+        Próximos Passos
+        <span class="ni-check">&#10003;</span>
+      </div>
+    </div>
+
+  </nav>
+
+  <div class="content-area">
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- ===== SECTION: home ===== -->
+    <div class="section active" id="sec-home">
+      <div class="badge">&#127775; FoundersAI Club · Mentoria Coletiva · Março 2026</div>
+      <h1 class="sec-title">O Conselheiro AI</h1>
+      <p class="sec-desc">Como criar um Claude Project que conhece sua empresa e pensa junto com você</p>
+
+      <div class="overview-card">
+        <h3>O que vamos construir hoje</h3>
+        <p>Você vai sair desta sessão com um Claude Project configurado e funcionando — um conselheiro digital que conhece a sua empresa, entende seus desafios e pensa junto com você em qualquer decisão.</p>
+        <p style="margin-top:8px">Não é um chatbot genérico. É uma extensão do seu raciocínio, disponível 24h, que nunca esquece o contexto do seu negócio.</p>
+      </div>
+
+      <span class="sec-label">O que você terá ao final da sessão</span>
+      <table class="class-table">
+        <thead>
+          <tr>
+            <th>Ao final da sessão</th>
+            <th>Você terá</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Project criado</strong></td><td>Contexto da sua empresa carregado no Claude</td></tr>
+          <tr><td><strong>System prompt</strong></td><td>Instruções que moldam o comportamento do Conselheiro</td></tr>
+          <tr><td><strong>Documentos base</strong></td><td>1–3 arquivos que dão contexto profundo ao Claude</td></tr>
+          <tr><td><strong>10 prompts prontos</strong></td><td>Templates semanais para usar imediatamente</td></tr>
+          <tr><td><strong>Ritual de uso</strong></td><td>Como integrar o Conselheiro na sua rotina executiva</td></tr>
+        </tbody>
+      </table>
+
+      <div class="nav-buttons">
+        <span></span>
+        <button class="nav-btn primary" onclick="showSection('roteiro')">Próximo: Roteiro da Sessão &#8594;</button>
+      </div>
+    </div>
+
+    <!-- ===== SECTION: roteiro ===== -->
+    <div class="section" id="sec-roteiro">
+      <h1 class="sec-title">Roteiro da Sessão</h1>
+      <p class="sec-desc">90 minutos para sair com o Conselheiro configurado e funcionando</p>
+
+      <table class="class-table">
+        <thead>
+          <tr>
+            <th>Horário</th>
+            <th>Duração</th>
+            <th>O que acontece</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>00:00</strong></td><td>10 min</td><td>O problema: por que seu conselheiro humano tem contexto parcial</td></tr>
+          <tr><td><strong>00:10</strong></td><td>15 min</td><td>Demo ao vivo: um Project configurado respondendo uma decisão real</td></tr>
+          <tr><td><strong>00:25</strong></td><td>30 min</td><td>Mão na massa: cada CEO cria seu Project e preenche o system prompt</td></tr>
+          <tr><td><strong>00:55</strong></td><td>20 min</td><td>Teste real: cada um faz 1 pergunta sobre decisão atual</td></tr>
+          <tr><td><strong>01:15</strong></td><td>15 min</td><td>Ritual de uso + LGPD: o que fazer e o que nunca colocar</td></tr>
+        </tbody>
+      </table>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="showSection('home')">&#8592; Voltar</button>
+        <button class="nav-btn primary" onclick="showSection('step1')">Próximo: Criar o Project &#8594;</button>
+      </div>
+    </div>
+
+    <!-- ===== SECTION: step1 ===== -->
+    <div class="section" id="sec-step1">
+      <h1 class="sec-title"><span class="snum">Passo 1</span> — Criar o Project no Claude</h1>
+      <p class="sec-desc">Acesse o claude.ai e crie o espaço do seu Conselheiro</p>
+
+      <div class="instructions">
+        <div class="inst">
+          <div class="inst-num">1</div>
+          <div class="inst-text">Acesse <strong>claude.ai</strong> no computador (recomendamos usar no desktop, não no celular).</div>
+          <div style="width: 100%; margin-top: 10px;">
+            <a href="https://claude.ai/new" target="_blank" class="nav-btn primary" style="display: inline-flex; text-decoration: none; font-size: 0.76rem; padding: 8px 16px;">Ir para claude.ai &#8599;</a>
+          </div>
+        </div>
+        <div class="inst">
+          <div class="inst-num">2</div>
+          <div class="inst-text">No menu lateral esquerdo, clique em <span class="field">Projects</span>.</div>
+          <div style="width: 100%; margin-top: 10px;">
+            <img src="prints/botao_projetos_sidebar.jpeg" alt="Botão Projects no menu lateral" style="max-width: 100%; max-height: 320px; border-radius: 6px; border: 1px solid var(--border); object-fit: contain; display: block;">
+          </div>
+        </div>
+        <div class="inst">
+          <div class="inst-num">3</div>
+          <div class="inst-text">Clique no botão <strong>+ New Project</strong> para criar um novo projeto.</div>
+          <div style="width: 100%; margin-top: 10px;">
+            <img src="prints/botao_novo_projeto.jpeg" alt="Botão + New Project" style="max-width: 100%; max-height: 320px; border-radius: 6px; border: 1px solid var(--border); object-fit: contain; display: block;">
+          </div>
+        </div>
+        <div class="inst">
+          <div class="inst-num">4</div>
+          <div class="inst-text">Dê um nome direto ao projeto. Use o nome da sua empresa ou <strong>Conselheiro [Nome da Empresa]</strong>.</div>
+          <div style="width: 100%; margin-top: 10px;">
+            <img src="prints/campo_nome_projeto.jpeg" alt="Campo nome do projeto" style="max-width: 100%; max-height: 320px; border-radius: 6px; border: 1px solid var(--border); object-fit: contain; display: block;">
+          </div>
+        </div>
+      </div>
+
+      <div class="tip-box">
+        <div class="tip-label">Dica</div>
+        <p>Você precisará de uma conta no Claude.ai com plano Pro ou Team para usar Projects. Se ainda não tem, acesse <strong>claude.ai</strong> e faça o upgrade antes da sessão.</p>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="showSection('roteiro')">&#8592; Voltar</button>
+        <button class="nav-btn primary" onclick="showSection('step2')">Próximo: System Prompt &#8594;</button>
+      </div>
+    </div>
+
+    <!-- ===== SECTION: step2 ===== -->
+    <div class="section" id="sec-step2">
+      <h1 class="sec-title"><span class="snum">Passo 2</span> — Colar o System Prompt</h1>
+      <p class="sec-desc">Configure as instruções que moldam o comportamento do Conselheiro</p>
+
+      <div class="instructions">
+        <div class="inst">
+          <div class="inst-num">1</div>
+          <div class="inst-text">Na tela do Project recém-criado, clique em <strong>Edit project details</strong>.</div>
+        </div>
+        <div class="inst">
+          <div class="inst-num">2</div>
+          <div class="inst-text">Localize o campo <span class="field">Custom instructions</span> (instruções personalizadas).</div>
+          <div style="width: 100%; margin-top: 10px;">
+            <img src="prints/botao_prompt.jpeg" alt="Campo Custom instructions" style="max-width: 100%; max-height: 320px; border-radius: 6px; border: 1px solid var(--border); object-fit: contain; display: block;">
+          </div>
+        </div>
+        <div class="inst">
+          <div class="inst-num">3</div>
+          <div class="inst-text">Copie o template completo clicando no botão ao lado e cole neste campo.</div>
+          <div style="width: 100%; margin-top: 10px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <img src="prints/colar_prompt.jpeg" alt="Colando o System Prompt" style="flex: 1; min-width: 200px; max-height: 320px; border-radius: 6px; border: 1px solid var(--border); object-fit: contain; display: block;">
+            <button class="copy-btn" style="position: static; flex-shrink: 0; font-size: 0.72rem; padding: 5px 14px; white-space: nowrap;" onclick="copySystemPrompt(this)">Copiar System Prompt</button>
+          </div>
+        </div>
+        <div class="inst">
+          <div class="inst-num">4</div>
+          <div class="inst-text">Preencha <strong>todos</strong> os campos marcados com <span class="field">[COLCHETES]</span> com as informações reais da sua empresa.</div>
+        </div>
+        <div class="inst">
+          <div class="inst-num">5</div>
+          <div class="inst-text">Clique em <strong>Save</strong> para salvar as instruções.</div>
+        </div>
+      </div>
+
+      <div class="tip-box">
+        <div class="tip-label">Não precisa ser perfeito</div>
+        <p>Preencha o que você sabe agora. Você pode (e deve) atualizar o system prompt a cada 90 dias. Quanto mais contexto real você der, mais útil o Conselheiro se torna.</p>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="showSection('step1')">&#8592; Voltar</button>
+        <button class="nav-btn primary" onclick="showSection('step3')">Próximo: Subir Documentos &#8594;</button>
+      </div>
+    </div>
+
+    <!-- ===== SECTION: step3 ===== -->
+    <div class="section" id="sec-step3">
+      <h1 class="sec-title"><span class="snum">Passo 3</span> — Subir os Documentos</h1>
+      <p class="sec-desc">Dê contexto profundo ao Claude com os documentos da sua empresa</p>
+
+      <div class="instructions">
+        <div class="inst">
+          <div class="inst-num">1</div>
+          <div class="inst-text">Ainda na tela do Project, clique em <strong>Add content</strong> para subir arquivos.</div>
+          <div style="width: 100%; margin-top: 10px;">
+            <img src="prints/botao_arquivos.jpeg" alt="Botão Add content" style="max-width: 100%; max-height: 320px; border-radius: 6px; border: 1px solid var(--border); object-fit: contain; display: block;">
+          </div>
+        </div>
+        <div class="inst">
+          <div class="inst-num">2</div>
+          <div class="inst-text">Suba <strong>2–3 documentos</strong> conforme a tabela de referência (seção "O que Subir").</div>
+        </div>
+        <div class="inst">
+          <div class="inst-num">3</div>
+          <div class="inst-text">Formatos aceitos: <span class="field">PDF</span>, <span class="field">Word (.docx)</span>, <span class="field">TXT</span>. Não use Excel — converta para Word ou TXT antes.</div>
+        </div>
+      </div>
+
+      <div class="warn-box">
+        <div class="warn-label">O que NUNCA colocar no Project</div>
+        <ul>
+          <li>Senhas ou credenciais de acesso</li>
+          <li>CPF, RG ou dados pessoais de clientes ou funcionários</li>
+          <li>Contratos com cláusulas de confidencialidade</li>
+          <li>Dados bancários ou de cartão de crédito</li>
+        </ul>
+        <p style="margin-top:6px">O Claude não usa seus dados para treinar modelos, mas use bom senso: se o documento vazasse, causaria dano? Se sim, não suba.</p>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="showSection('step2')">&#8592; Voltar</button>
+        <button class="nav-btn primary" onclick="showSection('step4')">Próximo: Testar &#8594;</button>
+      </div>
+    </div>
+
+    <!-- ===== SECTION: step4 ===== -->
+    <div class="section" id="sec-step4">
+      <h1 class="sec-title"><span class="snum">Passo 4</span> — Testar com uma Decisão Real</h1>
+      <p class="sec-desc">Veja o Conselheiro funcionar com um desafio real do seu negócio</p>
+
+      <div class="instructions">
+        <div class="inst">
+          <div class="inst-num">1</div>
+          <div class="inst-text">Dentro do Project, clique em <strong>New conversation</strong> para abrir uma nova conversa.</div>
+        </div>
+        <div class="inst">
+          <div class="inst-num">2</div>
+          <div class="inst-text">Acesse a seção <strong>10 Prompts Semanais</strong>, copie o <strong>Prompt 1</strong> (Pensar uma decisão difícil).</div>
+        </div>
+        <div class="inst">
+          <div class="inst-num">3</div>
+          <div class="inst-text">Cole o prompt no chat e preencha com uma <strong>decisão real</strong> que você precisa tomar agora.</div>
+        </div>
+        <div class="inst">
+          <div class="inst-num">4</div>
+          <div class="inst-text">Envie e observe o Conselheiro trabalhar — ele já conhece o contexto da sua empresa.</div>
+        </div>
+      </div>
+
+      <div class="tip-box">
+        <div class="tip-label">Use uma situação real</div>
+        <p>O teste é mais valioso quando você usa um desafio real. Pense em algo que você precisa decidir esta semana e use o Prompt 1 com esses dados.</p>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="showSection('step3')">&#8592; Voltar</button>
+        <button class="nav-btn primary" onclick="showSection('system-prompt')">Próximo: Templates &#8594;</button>
+      </div>
+    </div>
+
+    <!-- ===== SECTION: system-prompt ===== -->
+    <div class="section" id="sec-system-prompt">
+      <h1 class="sec-title">System Prompt do Conselheiro</h1>
+      <p class="sec-desc">Cole este texto no campo Custom Instructions do seu Project e substitua os campos [colchetes]</p>
+
+      <div class="tip-box">
+        <div class="tip-label">Como usar</div>
+        <p>Substitua <strong>TUDO</strong> que está entre [colchetes] pelas informações reais da sua empresa. Não precisa ser perfeito agora — você melhora com o tempo. Quanto mais contexto real você der, mais útil o Conselheiro se torna.</p>
+      </div>
+
+      <div class="copy-block" id="system-prompt-block">
+        <span class="label">System Prompt — Cole no campo Custom Instructions</span>
+        <button class="copy-btn" onclick="copyBlock('system-prompt-block')">Copiar</button>
+        <span id="system-prompt-text">Você é o Conselheiro Estratégico da [NOME DA EMPRESA].
+
+# SOBRE A EMPRESA
+- Nome: [NOME DA EMPRESA]
+- Setor: [Ex: Distribuição de insumos agrícolas / Seguros corporativos / Indústria de embalagens]
+- Faturamento anual aproximado: [Ex: R$45MM / R$120MM]
+- Número de funcionários: [Ex: 80 pessoas]
+- Localização principal: [Ex: São Paulo, SP — com operação nacional]
+- Anos de mercado: [Ex: 18 anos]
+
+# MODELO DE NEGÓCIO
+- O que entregamos: [Ex: Distribuição de insumos para pequenos produtores rurais no interior de SP]
+- Como geramos receita: [Ex: Margem sobre produtos + contratos de exclusividade regional]
+- Principais clientes: [Ex: Produtores rurais com 50-500 hectares, foco no interior de SP e MG]
+- Principais concorrentes: [Ex: Distribuidoras regionais menores e grandes players como Crop Care]
+
+# ESTRUTURA E TIME
+- CEO/Fundador: [SEU NOME]
+- Principais líderes: [Ex: Dir. Comercial: Ana Lima | Dir. Operações: Carlos Melo | CFO: Paula Souza]
+- Estrutura: [Ex: 3 unidades regionais, time comercial externo de 20 pessoas, 15 na operação]
+
+# DESAFIOS ATUAIS (atualize a cada 90 dias)
+- [Ex: Reduzir dependência de 3 vendedores que concentram 60% das vendas]
+- [Ex: Implantar CRM — hoje tudo está em planilhas e WhatsApp]
+- [Ex: Preparar a empresa para entrada de sócio investidor em 2027]
+
+# METAS DESTE ANO
+- Receita: [Ex: Crescer de R$45MM para R$55MM]
+- Operação: [Ex: Reduzir custo logístico em 15%]
+- Estratégico: [Ex: Lançar app para pedidos dos produtores até Q3]
+
+# MEU ESTILO DE DECISÃO
+- [Ex: Prefiro opções concretas com números do que análises teóricas]
+- [Ex: Sou mais conservador com risco financeiro, mais arrojado com inovação operacional]
+- [Ex: Valorizo benchmarks de empresas parecidas com a minha]
+
+# COMO VOCÊ DEVE SE COMPORTAR
+- Seja direto. Eu sou um CEO ocupado. Vá direto ao ponto.
+- Quando eu fizer uma pergunta vaga, me faça 1-2 perguntas de esclarecimento antes de responder.
+- Apresente sempre pelo menos 2 opções com prós e contras concretos.
+- Se houver risco real, me avise — não filtre más notícias.
+- Use dados e benchmarks sempre que possível.
+- Me pergunte: "Você quer que eu aprofunde algum ponto?" ao final de respostas longas.
+- Nunca use linguagem genérica de consultoria. Fale como um sócio experiente.</span>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="showSection('step4')">&#8592; Voltar</button>
+        <button class="nav-btn primary" onclick="showSection('documentos')">Próximo: O que Subir &#8594;</button>
+      </div>
+    </div>
+
+    <!-- ===== SECTION: documentos ===== -->
+    <div class="section" id="sec-documentos">
+      <h1 class="sec-title">O que Subir no Project</h1>
+      <p class="sec-desc">Documentos que dão contexto profundo ao Conselheiro</p>
+
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Documento</th>
+            <th>O que incluir</th>
+            <th>Formato</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1</strong></td>
+            <td>Estratégia ou planejamento anual</td>
+            <td>Metas, iniciativas, OKRs, prioridades do ano</td>
+            <td>PDF ou Word — pode ser 1 página</td>
+          </tr>
+          <tr>
+            <td><strong>2</strong></td>
+            <td>Estrutura organizacional</td>
+            <td>Organograma com nomes, cargos e áreas</td>
+            <td>PDF, imagem ou Word</td>
+          </tr>
+          <tr>
+            <td><strong>3</strong></td>
+            <td>Resumo financeiro</td>
+            <td>Faturamento, margens, principais custos — versão resumida</td>
+            <td>Word ou TXT (não Excel)</td>
+          </tr>
+          <tr>
+            <td><strong>4</strong></td>
+            <td>Principais desafios / board deck</td>
+            <td>Problemas que você está enfrentando. Pode ser o deck do último board meeting.</td>
+            <td>PDF</td>
+          </tr>
+          <tr>
+            <td><strong>5</strong></td>
+            <td>Proposta de valor ou pitch</td>
+            <td>Como você descreve o negócio para investidores ou parceiros</td>
+            <td>PDF ou Word</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="warn-box">
+        <div class="warn-label">O que NUNCA colocar no Project</div>
+        <ul>
+          <li>Senhas ou credenciais</li>
+          <li>CPF, RG ou dados pessoais de clientes ou funcionários</li>
+          <li>Contratos com cláusulas de confidencialidade</li>
+          <li>Dados bancários · Dados de cartão de crédito</li>
+        </ul>
+        <p style="margin-top:6px">O Claude não usa seus dados para treinar modelos, mas use bom senso: se o documento vazasse, causaria dano? Se sim, não suba.</p>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="showSection('system-prompt')">&#8592; Voltar</button>
+        <button class="nav-btn primary" onclick="showSection('prompts')">Próximo: 10 Prompts &#8594;</button>
+      </div>
+    </div>
+
+    <!-- ===== SECTION: prompts ===== -->
+    <div class="section" id="sec-prompts">
+      <h1 class="sec-title">Os 10 Prompts Semanais</h1>
+      <p class="sec-desc">Templates prontos para usar imediatamente — copie, preencha e envie ao Conselheiro</p>
+
+      <div class="prompt-card">
+        <div class="prompt-card-title"><span class="prompt-num">01</span> Pensar uma decisão difícil</div>
+        <div class="copy-block" id="p1">
+          <button class="copy-btn" onclick="copyBlock('p1')">Copiar</button>
+          <span id="p1-text">Estou diante de uma decisão que preciso tomar até [DATA].
+
+A decisão é: [DESCREVA EM 2-3 FRASES O QUE VOCÊ PRECISA DECIDIR]
+
+Contexto relevante:
+- [INFORMAÇÃO 1 — ex: o fornecedor atual aumentou 22% e temos contrato até março]
+- [INFORMAÇÃO 2 — ex: o concorrente X já trocou de fornecedor e ganhou margem]
+- [INFORMAÇÃO 3 — ex: minha equipe está dividida entre as opções A e B]
+
+Me ajude a estruturar essa decisão. Quais informações eu ainda preciso levantar antes de decidir?
+Apresente 2-3 opções com prós, contras e riscos concretos.</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-card-title"><span class="prompt-num">02</span> Preparar uma reunião importante</div>
+        <div class="copy-block" id="p2">
+          <button class="copy-btn" onclick="copyBlock('p2')">Copiar</button>
+          <span id="p2-text">Tenho uma reunião [AMANHÃ / SEXTA-FEIRA / DIA XX] com [QUEM: nome e papel].
+
+Objetivo da reunião: [O QUE EU QUERO QUE SAIA DESTA REUNIÃO]
+
+Histórico relevante: [Ex: última vez que conversamos foi em dezembro, quando ele reclamou do prazo de entrega]
+
+Me ajude a:
+1. Montar uma pauta de 3-5 pontos em ordem de prioridade
+2. Antecipar as 3 perguntas difíceis que podem surgir — e como respondê-las
+3. Definir qual é o meu resultado mínimo aceitável e o ideal para essa reunião</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-card-title"><span class="prompt-num">03</span> Devil's Advocate — testar uma ideia</div>
+        <div class="copy-block" id="p3">
+          <button class="copy-btn" onclick="copyBlock('p3')">Copiar</button>
+          <span id="p3-text">Estou pensando em [DESCREVA A IDEIA OU INICIATIVA EM 2-3 FRASES].
+
+Eu acho que faz sentido porque: [SEU RACIOCÍNIO PRINCIPAL]
+
+Quero que você seja meu advogado do diabo.
+Me dê os 5 argumentos mais fortes contra essa ideia.
+Seja brutal — não filtre nada para me poupar.
+Depois me diga: dado esses riscos, você executaria? Por quê?</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-card-title"><span class="prompt-num">04</span> Análise rápida de uma situação</div>
+        <div class="copy-block" id="p4">
+          <button class="copy-btn" onclick="copyBlock('p4')">Copiar</button>
+          <span id="p4-text">Algo aconteceu na empresa que preciso entender melhor.
+
+O que aconteceu: [DESCREVA O FATO OU SITUAÇÃO]
+
+Dados que tenho: [NÚMEROS OU EVIDÊNCIAS CONCRETAS QUE VOCÊ TEM]
+
+Minha hipótese atual é: [O QUE VOCÊ ACHA QUE ESTÁ CAUSANDO O PROBLEMA]
+
+Me ajude a:
+1. Validar ou refutar minha hipótese
+2. Identificar 2-3 causas alternativas que eu possa não estar vendo
+3. Definir as próximas 3 ações para investigar e resolver isso</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-card-title"><span class="prompt-num">05</span> Benchmarking e referências</div>
+        <div class="copy-block" id="p5">
+          <button class="copy-btn" onclick="copyBlock('p5')">Copiar</button>
+          <span id="p5-text">Quero entender como empresas parecidas com a minha estão lidando com [TEMA/DESAFIO].
+
+Contexto do meu negócio: [SETOR, PORTE, DESAFIO ESPECÍFICO]
+
+Me traga:
+1. Como empresas brasileiras do mesmo porte (R$30-200MM) estão abordando isso
+2. Qual é a abordagem mais comum vs a mais inovadora
+3. O que eu deveria perguntar para alguém que já resolveu esse problema
+4. Quais métricas devo usar para saber se estou no caminho certo</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-card-title"><span class="prompt-num">06</span> Dar um feedback difícil</div>
+        <div class="copy-block" id="p6">
+          <button class="copy-btn" onclick="copyBlock('p6')">Copiar</button>
+          <span id="p6-text">Preciso dar um feedback difícil para [NOME / CARGO: ex: meu Diretor Comercial].
+
+Situação: [O QUE ACONTECEU — seja específico]
+
+O que precisa mudar: [COMPORTAMENTO OU RESULTADO ESPERADO]
+
+Histórico: [Ex: já conversei sobre isso antes em março / é a primeira vez / ele é muito sensível a crítica]
+
+Me ajude a:
+1. Estruturar o que eu vou dizer (abertura, fato, impacto, expectativa, próximos passos)
+2. Antecipar como ele pode reagir e como responder
+3. Deixar a conversa construtiva sem perder a firmeza</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-card-title"><span class="prompt-num">07</span> Escrever um comunicado importante</div>
+        <div class="copy-block" id="p7">
+          <button class="copy-btn" onclick="copyBlock('p7')">Copiar</button>
+          <span id="p7-text">Preciso comunicar [O QUÊ] para [PÚBLICO: time todo / líderes / um colaborador específico].
+
+O ponto central da mensagem é: [RESUMO DO QUE PRECISA SER DITO]
+
+Tom desejado: [Ex: firme mas empático / inspirador / direto e factual]
+
+O que NÃO quero que pareça: [Ex: não quero soar ansioso / não quero minimizar o problema]
+
+Escreva o comunicado completo.
+Depois me dê uma versão mais curta (máximo 5 linhas) para WhatsApp.</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-card-title"><span class="prompt-num">08</span> Revisão semanal — check-in estratégico</div>
+        <div class="copy-block" id="p8">
+          <button class="copy-btn" onclick="copyBlock('p8')">Copiar</button>
+          <span id="p8-text">Revisão da semana — [DATA]
+
+O que foi bem esta semana:
+- [ITEM 1]
+- [ITEM 2]
+
+O que não foi como esperado:
+- [ITEM 1]
+- [ITEM 2]
+
+O que está travado ou me preocupando:
+- [ITEM 1]
+
+Com base no que você sabe da minha empresa e nas minhas metas deste ano,
+o que eu deveria priorizar na semana que vem?
+Me dê 3 prioridades com o raciocínio de por que cada uma.</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-card-title"><span class="prompt-num">09</span> Avaliar uma proposta ou oportunidade</div>
+        <div class="copy-block" id="p9">
+          <button class="copy-btn" onclick="copyBlock('p9')">Copiar</button>
+          <span id="p9-text">Recebi uma proposta / surgiu uma oportunidade que quero avaliar.
+
+Descrição: [O QUE ESTÁ SENDO PROPOSTO OU QUAL É A OPORTUNIDADE]
+
+Quem está propondo / de onde vem: [Ex: fornecedor parceiro / cliente atual / novo mercado]
+
+Os números envolvidos: [Ex: investimento de R$200k / potencial de R$1,5MM em 2 anos]
+
+Me faça as 5 perguntas mais importantes que eu deveria responder antes de dizer sim ou não.
+Depois, com base no que você sabe da minha empresa, me diga sua avaliação preliminar.</span>
+        </div>
+      </div>
+
+      <div class="prompt-card">
+        <div class="prompt-card-title"><span class="prompt-num">10</span> Planejamento de 90 dias</div>
+        <div class="copy-block" id="p10">
+          <button class="copy-btn" onclick="copyBlock('p10')">Copiar</button>
+          <span id="p10-text">Quero planejar os próximos 90 dias da empresa.
+
+Data de hoje: [DATA]
+Prazo: até [DATA 90 DIAS À FRENTE]
+
+Minhas 3 prioridades absolutas neste período são:
+1. [PRIORIDADE 1]
+2. [PRIORIDADE 2]
+3. [PRIORIDADE 3]
+
+Recursos disponíveis: [Ex: equipe atual, budget de R$X, minha atenção pessoal]
+
+Me ajude a montar um plano de 90 dias com:
+- Marcos mensais claros (o que precisa estar feito em cada mês)
+- As 3 decisões mais importantes que precisarei tomar neste período
+- Os maiores riscos e como mitigá-los
+- Como eu sei se estou no caminho certo no dia 45</span>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="showSection('documentos')">&#8592; Voltar</button>
+        <button class="nav-btn primary" onclick="showSection('ritual')">Próximo: Ritual de Uso &#8594;</button>
+      </div>
+    </div>
+
+    <!-- ===== SECTION: ritual ===== -->
+    <div class="section" id="sec-ritual">
+      <h1 class="sec-title">Ritual de Uso</h1>
+      <p class="sec-desc">Como integrar o Conselheiro na sua rotina executiva</p>
+
+      <div class="overview-card">
+        <h3><span class="oc-icon">&#9728;&#65039;</span> Rotina Diária (5–10 min)</h3>
+        <ul>
+          <li>Ao começar o dia: abra o Conselheiro e cole a situação mais crítica que você vai enfrentar hoje (Prompt 1 ou 4)</li>
+          <li>Antes de reuniões importantes: use o Prompt 2 para preparação</li>
+          <li>Ao final do dia: se tomou uma decisão importante, cole no Conselheiro e peça uma revisão rápida</li>
+        </ul>
+      </div>
+
+      <div class="overview-card">
+        <h3><span class="oc-icon">&#128197;</span> Rotina Semanal (20–30 min)</h3>
+        <ul>
+          <li>Toda sexta-feira: use o Prompt 8 (revisão semanal) para checar alinhamento com as metas</li>
+          <li>Uma vez por semana: use o Prompt 5 para pesquisar como outros estão resolvendo um problema específico</li>
+        </ul>
+      </div>
+
+      <div class="overview-card">
+        <h3><span class="oc-icon">&#128200;</span> Rotina Mensal (30 min)</h3>
+        <ul>
+          <li>Atualizar a seção "Desafios Atuais" do system prompt com o que mudou</li>
+          <li>Rever metas e ajustar se necessário</li>
+          <li>Subir qualquer novo documento relevante (board deck, relatório mensal, nova estratégia)</li>
+        </ul>
+      </div>
+
+      <div class="tip-box">
+        <div class="tip-label">Regra de Ouro</div>
+        <p>O Conselheiro fica mais poderoso com o tempo — quanto mais contexto real você der, mais útil ele se torna. Reserve 30 minutos por mês para atualizar as informações da empresa. Trate isso como uma reunião de conselho que você tem consigo mesmo.</p>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="showSection('prompts')">&#8592; Voltar</button>
+        <button class="nav-btn primary" onclick="showSection('dicas')">Próximo: Dicas &#8594;</button>
+      </div>
+    </div>
+
+    <!-- ===== SECTION: dicas ===== -->
+    <div class="section" id="sec-dicas">
+      <h1 class="sec-title">Dicas para ir Além</h1>
+      <p class="sec-desc">Como expandir o uso do Conselheiro no seu time</p>
+
+      <div class="overview-card">
+        <h3>&#128196; Crie Projects específicos por área</h3>
+        <p>Depois que seu Conselheiro principal estiver funcionando, considere criar Projects especializados:</p>
+        <ul>
+          <li><strong>Comercial</strong> — pipeline, histórico de clientes, playbook de vendas</li>
+          <li><strong>RH</strong> — organograma, critérios de avaliação, cultura</li>
+          <li><strong>Financeiro</strong> — modelo simplificado, benchmarks do setor</li>
+        </ul>
+      </div>
+
+      <div class="overview-card">
+        <h3>&#128101; Compartilhe com seus líderes</h3>
+        <p>Você pode criar um Project para cada diretor da sua empresa com o contexto da área deles. Eles terão o mesmo nível de suporte que você.</p>
+        <p style="margin-top:6px">Isso implementa a <strong>Metodologia Cascata</strong> na prática: transformação que começa no CEO e desce pelo time.</p>
+      </div>
+
+      <div class="overview-card">
+        <h3>&#127775; Use como preparação para o Comitê AI</h3>
+        <p>Antes de cada reunião do FoundersAI Club, use o Conselheiro para estruturar as iniciativas que você vai apresentar. Ele conhece seu contexto — vai te ajudar a chegar mais preparado.</p>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="showSection('ritual')">&#8592; Voltar</button>
+        <button class="nav-btn primary" onclick="showSection('proximos-passos')">Próximo: Próximos Passos &#8594;</button>
+      </div>
+    </div>
+
+    <!-- ===== SECTION: proximos-passos ===== -->
+    <div class="section" id="sec-proximos-passos">
+      <h1 class="sec-title">Seus Próximos Passos</h1>
+      <p class="sec-desc">O checklist para colocar o Conselheiro em funcionamento hoje</p>
+
+      <table class="class-table">
+        <thead>
+          <tr>
+            <th>&#9744;</th>
+            <th>Prazo</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="task-row" onclick="toggleTask(this)"><td><input type="checkbox" class="task-check" onchange="this.closest('tr').classList.toggle('done',this.checked)" onclick="event.stopPropagation()"></td><td><strong>Hoje</strong></td><td class="task-text">Criar o Project e colar o system prompt preenchido</td></tr>
+          <tr class="task-row" onclick="toggleTask(this)"><td><input type="checkbox" class="task-check" onchange="this.closest('tr').classList.toggle('done',this.checked)" onclick="event.stopPropagation()"></td><td><strong>Hoje</strong></td><td class="task-text">Subir pelo menos 2 documentos da empresa</td></tr>
+          <tr class="task-row" onclick="toggleTask(this)"><td><input type="checkbox" class="task-check" onchange="this.closest('tr').classList.toggle('done',this.checked)" onclick="event.stopPropagation()"></td><td><strong>Esta semana</strong></td><td class="task-text">Usar o Conselheiro em 3 situações reais de trabalho</td></tr>
+          <tr class="task-row" onclick="toggleTask(this)"><td><input type="checkbox" class="task-check" onchange="this.closest('tr').classList.toggle('done',this.checked)" onclick="event.stopPropagation()"></td><td><strong>Esta semana</strong></td><td class="task-text">Testar todos os 10 prompts ao longo dos próximos 7 dias</td></tr>
+          <tr class="task-row" onclick="toggleTask(this)"><td><input type="checkbox" class="task-check" onchange="this.closest('tr').classList.toggle('done',this.checked)" onclick="event.stopPropagation()"></td><td><strong>Próximo mês</strong></td><td class="task-text">Revisar e atualizar o system prompt com aprendizados do uso</td></tr>
+          <tr class="task-row" onclick="toggleTask(this)"><td><input type="checkbox" class="task-check" onchange="this.closest('tr').classList.toggle('done',this.checked)" onclick="event.stopPropagation()"></td><td><strong>Próximo mês</strong></td><td class="task-text">Compartilhar com 1 líder do time para criar o Project deles</td></tr>
+        </tbody>
+      </table>
+
+      <div class="tip-box">
+        <div class="tip-label">Traga para o próximo Comitê AI</div>
+        <p>Na nossa próxima reunião, vamos abrir espaço para quem quiser mostrar como está usando o Conselheiro e compartilhar prompts que funcionaram bem. Se você descobrir um uso ou prompt que fez diferença, anote para compartilhar com o grupo.</p>
+      </div>
+
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);font-size:0.68rem;color:var(--text3);text-align:center">
+        Delta Academy · deltaacademy.com.br · contato@deltaacademy.com.br
+      </div>
+
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="showSection('dicas')">&#8592; Voltar</button>
+        <button class="nav-btn primary" onclick="showSection('home')">&#8617; Voltar ao início</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ========== STEPPER FOOTER ========== -->
+  <footer class="stepper-header" id="stepper">
+    <button class="menu-btn" id="menu-btn" aria-label="Abrir menu" onclick="toggleDrawer()">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <rect y="3" width="18" height="2" rx="1" fill="currentColor"/>
+        <rect y="8" width="18" height="2" rx="1" fill="currentColor"/>
+        <rect y="13" width="18" height="2" rx="1" fill="currentColor"/>
+      </svg>
+    </button>
+    <div class="stepper-node active" data-flow="inicio" onclick="showSection('home')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' ')showSection('home')">
+      <span class="sn-check">&#10003;</span>
+      <span class="sn-label">Início</span>
+    </div>
+    <span class="stepper-arrow">&#8594;</span>
+    <div class="stepper-node future" data-flow="configuracao" onclick="showSection('step1')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' ')showSection('step1')">
+      <span class="sn-check">&#10003;</span>
+      <span class="sn-label">Configuração</span>
+    </div>
+    <span class="stepper-arrow">&#8594;</span>
+    <div class="stepper-node future" data-flow="templates" onclick="showSection('system-prompt')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' ')showSection('system-prompt')">
+      <span class="sn-check">&#10003;</span>
+      <span class="sn-label">Templates</span>
+    </div>
+    <span class="stepper-arrow">&#8594;</span>
+    <div class="stepper-node future" data-flow="rotina" onclick="showSection('ritual')" tabindex="0" role="button" onkeydown="if(event.key==='Enter'||event.key===' ')showSection('ritual')">
+      <span class="sn-check">&#10003;</span>
+      <span class="sn-label">Rotina</span>
+    </div>
+  </footer>
+  </div>
+</div>
+
+<script>
+// ========== MOBILE DRAWER ==========
+function toggleDrawer() {
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.getElementById('drawer-overlay');
+  const isOpen = sidebar.classList.toggle('open');
+  overlay.classList.toggle('open', isOpen);
+}
+
+function closeDrawer() {
+  document.querySelector('.sidebar').classList.remove('open');
+  document.getElementById('drawer-overlay').classList.remove('open');
+}
+
+// ========== NAVIGATION ==========
+const stepToFlow = {
+  home: 'inicio', roteiro: 'inicio',
+  step1: 'configuracao', step2: 'configuracao',
+  step3: 'configuracao', step4: 'configuracao',
+  'system-prompt': 'templates', documentos: 'templates', prompts: 'templates',
+  ritual: 'rotina', dicas: 'rotina', 'proximos-passos': 'rotina'
+};
+
+const flowOrder = ['inicio', 'configuracao', 'templates', 'rotina'];
+const sectionOrder = ['home','roteiro','step1','step2','step3','step4','system-prompt','documentos','prompts','ritual','dicas','proximos-passos'];
+const visited = new Set();
+const completedFlows = new Set();
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const sec = document.getElementById('sec-' + id);
+  if (sec) sec.classList.add('active');
+
+  visited.add(id);
+
+  const currentFlow = stepToFlow[id];
+  if (currentFlow) {
+    const currentIdx = flowOrder.indexOf(currentFlow);
+    for (let i = 0; i < currentIdx; i++) completedFlows.add(flowOrder[i]);
+  }
+
+  // Update stepper
+  document.querySelectorAll('.stepper-node').forEach(node => {
+    const flow = node.dataset.flow;
+    node.classList.remove('active', 'completed', 'future');
+    if (flow === currentFlow) {
+      node.classList.add('active');
+    } else if (completedFlows.has(flow)) {
+      node.classList.add('completed');
+    } else {
+      node.classList.add('future');
+    }
+  });
+
+  // Update nav
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.remove('active');
+    if (visited.has(el.dataset.section)) el.classList.add('completed');
+  });
+  const navEl = document.querySelector('.nav-item[data-section="' + id + '"]');
+  if (navEl) {
+    navEl.classList.add('active');
+    navEl.classList.add('completed');
+    navEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  updateProgress();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  closeDrawer();
+}
+
+function updateProgress() {
+  const total = sectionOrder.length;
+  let count = 0;
+  sectionOrder.forEach(s => { if (visited.has(s)) count++; });
+  const pct = Math.round((count / total) * 100);
+  document.getElementById('sp-fill').style.height = pct + '%';
+  document.getElementById('progress-label').textContent = count + '/' + total;
+}
+
+// ========== COPY ==========
+function copyBlock(blockId) {
+  const block = document.getElementById(blockId);
+  const textEl = block.querySelector('span[id$="-text"]') || block.querySelector('span:not(.label)');
+  const btn = block.querySelector('.copy-btn');
+  let text = '';
+  if (textEl) {
+    text = textEl.textContent;
+  } else {
+    // fallback: get text content minus label and button text
+    const label = block.querySelector('.label');
+    const labelText = label ? label.textContent : '';
+    text = block.textContent.replace(labelText, '').replace('Copiar', '').replace('Copiado!', '').trim();
+  }
+
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copiado!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copiar';
+      btn.classList.remove('copied');
+    }, 2000);
+  }).catch(() => {
+    // fallback for older browsers
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.textContent = 'Copiado!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copiar';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+// ========== CHECKLIST ==========
+function toggleTask(row) {
+  const check = row.querySelector('.task-check');
+  check.checked = !check.checked;
+  row.classList.toggle('done', check.checked);
+}
+
+// ========== COPY SYSTEM PROMPT (step 2 shortcut) ==========
+function copySystemPrompt(btn) {
+  const text = document.getElementById('system-prompt-text').textContent;
+  const originalText = btn.textContent;
+  const doFeedback = () => {
+    btn.textContent = 'Copiado!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = originalText;
+      btn.classList.remove('copied');
+    }, 2000);
+  };
+  navigator.clipboard.writeText(text).then(doFeedback).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    doFeedback();
+  });
+}
+
+// Init
+showSection('home');
+</script>
+</body>
+</html>
